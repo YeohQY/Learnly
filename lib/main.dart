@@ -5,6 +5,7 @@ import 'package:learnly/ProfilePage/Profile.dart';
 import 'firebase_options.dart';
 import 'Login&Register/Registration.dart';
 
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
