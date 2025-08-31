@@ -1,0 +1,80 @@
+{
+  "@@locale": "en",
+  "profile": "My Profile",
+  "noUser": "No user logged in",
+  "error": "Error",
+  "userDataNotFound": "User data not found",
+  "userId": "User ID",
+  "studentId": "Student ID",
+  "educatorId": "Educator ID",
+  "name": "Name",
+  "email": "Email",
+  "role": "Role",
+  "joinedOn": "Joined On",
+  "totalPoints": "Total Points",
+  "institution": "Institution",
+  "qualification": "Qualification",
+  "forumPosts": "Forum Posts",
+  "logOut": "Log out",
+  "switchLanguage": "Switch Language",
+  "qualificationDocument": "Qualification Document",
+  "editInfo": "Edit Info",
+  "cancel": "Cancel",
+  "save": "Save",
+  "materials": "Materials",
+  "quiz": "Quiz",
+  "forum": "Forum",
+  "errorUploadingImage": "Error Uploading Image",
+  "changesSaved": "Changes Saved",
+  "editProfile": "Edit Profile",
+  "fieldRequired": "Field Required",
+  "changeQualificationImage": "Change Qualification Image",
+  "profileImageUploaded": "Profile image uploaded successfully",
+  "qualificationImageUploaded": "Qualification image uploaded successfully",
+
+
+  "postForum": "Post Forum",
+  "title": "Title",
+  "content": "Please enter Content",
+  "submit": "Submit",
+  "delete": "Delete",
+  "deleteForum": "Delete Forum",
+  "forumDetail": "Forum Detail",
+  "editForum": "Edit Forum",
+  "changepassword": "Change Password",
+
+
+  "currentpassword": "Current Password",
+  "newpassword": "New Password",
+  "confirmnewpassword": "Confirm New Password",
+
+
+  "educationForum": "Education Forum Module",
+  "forumPostsCount": "Total number of my forum posts",
+  "postnewforum": "Post a new Forum",
+  "viewforumthread": "View Forum Thread",
+  "viewmyforum": "View My Forum",
+  "image": "Images (Optional): ",
+  "addImages": "Add Images ",
+
+
+  "availablequizzes": "Available Quizzes",
+  "searchquiz": "Search by title or chapter...",
+  "filtersubjectquiz": "Filter by Subject",
+  "filtersubjectlevel": "Filter by Level",
+  "quizPostedBy": "Posted By:",
+  "quizchapter": "Chapter:",
+  "quizQuestions": "Questions",
+  "quizLevel": "Level",
+  "quizCreateDate": "Created at:",
+  "quizUpdateDate": "Latest Updated:"
+
+
+
+
+
+
+
+
+
+}

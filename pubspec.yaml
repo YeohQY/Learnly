@@ -4,6 +4,11 @@ description: "Final Year Project Learnly"
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
+flutter_icons:
+  android: true
+  ios: true
+  image_path: "assets/images/logo.png"
+
 # The following defines the version and build number for your application.
 # A version number is three numbers separated by dots, like 1.2.43
 # followed by an optional build number separated by a +.
@@ -40,8 +45,27 @@ dependencies:
   cloud_firestore: ^5.6.8
   email_otp: ^3.0.2
   image_picker: ^1.1.2
+  firebase_storage: ^12.4.7
+  permission_handler: ^12.0.0
+  file_picker: ^10.2.0
+  path_provider: ^2.1.5
+  flutter_pdfview: ^1.4.1+1
+  open_file: ^3.5.10
+  url_launcher: ^6.3.2
+  cached_network_image: ^3.4.1
+  video_player: ^2.10.0
+  video_thumbnail: ^0.5.6
+  http: ^1.4.0
+  webview_flutter: ^4.13.0
+  pdf: ^3.11.3
+  printing: ^5.14.2
+  fl_chart: ^1.0.0
+  device_info_plus: ^11.5.0
+  visibility_detector: ^0.4.0+2
+  flutter_launcher_icons: ^0.14.4
 
-
+  flutter_localizations:
+    sdk: flutter
 
 dev_dependencies:
   flutter_test:
@@ -59,6 +83,7 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
+  generate: true
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
@@ -98,5 +123,3 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
-
-

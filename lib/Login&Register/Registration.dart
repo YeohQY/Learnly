@@ -3,7 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:flutter/services.dart';
+import 'dart:typed_data';
 
+import '../main.dart';
 import 'login.dart';
 
 class EmailRegistrationPage extends StatefulWidget {
@@ -29,6 +32,7 @@ class _EmailRegistrationPageState extends State<EmailRegistrationPage> {
   bool _obscurePassword = true;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   String _qualificationBase64 = ''; // To store the base64 encoded qualification
+  String _userProfileBase64 = '';
 
   // Constants for ID prefixes and lengths
   static const String _userIdPrefix = 'U';
@@ -40,12 +44,31 @@ class _EmailRegistrationPageState extends State<EmailRegistrationPage> {
   final ImagePicker _picker = ImagePicker();
 
   @override
+  void initState() {
+    super.initState();
+    _loadDefaultProfileImage();
+  }
+
+  @override
   void dispose() {
     _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadDefaultProfileImage() async {
+    try {
+      final ByteData imageData = await rootBundle.load('assets/images/defaultUser.png');
+      final Uint8List bytes = imageData.buffer.asUint8List();
+      setState(() {
+        _userProfileBase64 = base64Encode(bytes);
+      });
+    } catch (e) {
+      print('Error loading default profile image: $e');
+      // Fallback to empty string or handle error
+    }
   }
 
   Future<String> _getNextId(String collection, String prefix, int length) async {
@@ -121,7 +144,7 @@ class _EmailRegistrationPageState extends State<EmailRegistrationPage> {
             'userName': _nameController.text.trim(),
             'userEmail': _emailController.text.trim(),
             'userPassword': _passwordController.text.trim(),
-            'userPicture': '',
+            'userPicture': _userProfileBase64,
             'userRole': 'Student',
             'preferredLanguage': 'en',
             'forumPostsCount': 0,
@@ -140,8 +163,8 @@ class _EmailRegistrationPageState extends State<EmailRegistrationPage> {
             'userName': _nameController.text.trim(),
             'userEmail': _emailController.text.trim(),
             'userPassword': _passwordController.text.trim(),
-            'userPicture': '',
-            'userRole': 'Student',
+            'userPicture': _userProfileBase64,
+            'userRole': 'Educator',
             'preferredLanguage': 'en',
             'forumPostsCount': 0,
             'registrationTime': FieldValue.serverTimestamp(),
@@ -158,8 +181,15 @@ class _EmailRegistrationPageState extends State<EmailRegistrationPage> {
         }
 
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Verification email sent! Please check your inbox.')),
+          const SnackBar(
+            content: Text(
+              'Verification email sent! Please check your inbox.',
+              style: TextStyle(color: Colors.white), // Keep text white for contrast
+            ),
+            backgroundColor: Colors.green, // Green background
+          ),
         );
+
 
         // Navigate back to MyHomePage
         Navigator.of(context).popUntil((route) => route.isFirst);
@@ -190,7 +220,7 @@ class _EmailRegistrationPageState extends State<EmailRegistrationPage> {
       case 'invalid-email':
         return 'Please enter a valid email';
       case 'weak-password':
-        return 'Password should be at least 8 characters';
+        return 'Password should be at least 6 characters';
       case 'network-request-failed':
         return 'Network error. Please check your connection';
       default:
@@ -201,9 +231,28 @@ class _EmailRegistrationPageState extends State<EmailRegistrationPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.grey[50],
       appBar: AppBar(
-        leading: const BackButton(),
-        title: const Text('Registration New Account'),
+        backgroundColor: Colors.indigo[600],
+        automaticallyImplyLeading: false,
+        elevation: 0,
+        centerTitle: true,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_outlined, color: Colors.black),
+          onPressed: () {
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (context) => MyApp()),
+            );
+          },
+        ),
+        title: Text(
+          'Registration New Account',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+          ),
+        ),
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -286,8 +335,8 @@ class _EmailRegistrationPageState extends State<EmailRegistrationPage> {
                     if (value == null || value.isEmpty) {
                       return 'Please enter a password';
                     }
-                    if (value.length < 8) {
-                      return 'Password must be at least 8 characters';
+                    if (value.length < 6) {
+                      return 'Password must be at least 6 characters';
                     }
                     return null;
                   },
@@ -334,10 +383,11 @@ class _EmailRegistrationPageState extends State<EmailRegistrationPage> {
                         title: const Text('Student'),
                         value: 'Student',
                         groupValue: _selectedRole,
+                        activeColor: Colors.blueAccent,
                         onChanged: (value) {
                           setState(() {
                             _selectedRole = value;
-                            _qualificationBase64 = ''; // Reset qualification when role changes
+                            _qualificationBase64 = '';
                           });
                         },
                       ),
@@ -347,6 +397,7 @@ class _EmailRegistrationPageState extends State<EmailRegistrationPage> {
                         title: const Text('Educator'),
                         value: 'Educator',
                         groupValue: _selectedRole,
+                        activeColor: Colors.blueAccent,
                         onChanged: (value) {
                           setState(() {
                             _selectedRole = value;
@@ -406,10 +457,21 @@ class _EmailRegistrationPageState extends State<EmailRegistrationPage> {
 
                       ElevatedButton(
                         onPressed: _pickImage,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.blueAccent,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
                         child: const Text('Upload Qualification'),
                       ),
                       if (_qualificationBase64.isNotEmpty)
-                      const Text('\n qualification uploaded successfully!'),
+                        Text('\n Qualification Document Uploaded Successfully!', style: TextStyle(
+                          color: Colors.green,
+                          fontWeight: FontWeight.bold,
+                        ),),
 
                     ],
                   ),
@@ -421,11 +483,12 @@ class _EmailRegistrationPageState extends State<EmailRegistrationPage> {
                   child: ElevatedButton(
                     onPressed: _isLoading ? null : _register,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.grey[300],
+                      backgroundColor: Colors.green,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(8),
                       ),
-                      padding: const EdgeInsets.symmetric(vertical: 15),
                     ),
                     child: _isLoading
                         ? const SizedBox(
@@ -435,7 +498,7 @@ class _EmailRegistrationPageState extends State<EmailRegistrationPage> {
                     )
                         : const Text(
                       'Register',
-                      style: TextStyle(fontSize: 18, color: Colors.black),
+                      style: TextStyle(fontSize: 18, color: Colors.white),
                     ),
                   ),
                 ),
