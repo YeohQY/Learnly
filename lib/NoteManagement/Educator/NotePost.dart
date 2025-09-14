@@ -228,7 +228,6 @@ class _NotePost extends State<NotePostPage> {
       if (result != null) {
         final platformFile = result.files.single;
 
-        // Show uploading message
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
@@ -240,7 +239,6 @@ class _NotePost extends State<NotePostPage> {
 
         print('🎬 Starting video upload: ${platformFile.name}');
 
-        // Use your friend's method with authentication
         final streamableUrl = await _uploadVideoToStreamableWithAuth(platformFile);
 
         if (streamableUrl != null && streamableUrl.isNotEmpty) {
@@ -317,7 +315,6 @@ class _NotePost extends State<NotePostPage> {
             throw Exception('Cannot read file bytes on web');
           }
         } else {
-          // For mobile/desktop, use file path
           if (platformFile.path != null) {
             request.files.add(
               await http.MultipartFile.fromPath('file', platformFile.path!),
@@ -503,26 +500,21 @@ class _NotePost extends State<NotePostPage> {
       _showError('Please enter a description');
       return;
     }
-
     if (!_hasUploadedFiles()) {
       _showError('Please upload at least one file (image, PDF, or video)');
       return;
     }
-
     String materialType;
     final fileTypes = _uploadedFiles.map((file) => file['type']).toSet();
     if (fileTypes.length == 1) {
-      // Single type
       materialType = fileTypes.first.toString().toUpperCase();
       if (materialType == 'IMAGE') materialType = 'Image';
       if (materialType == 'PDF') materialType = 'PDF';
       if (materialType == 'VIDEO') materialType = 'Video';
     } else {
-      // Mixed types
       materialType = 'Mixed';
     }
 
-    // For video type, ensure all videos have valid URLs
     if (_selectedType == 'Video') {
       final invalidVideos = _uploadedFiles.where((file) =>
       file['type'] == 'video' && (file['url'] == null || file['url'].toString().isEmpty)
@@ -548,7 +540,6 @@ class _NotePost extends State<NotePostPage> {
       final materialId = DateTime.now().millisecondsSinceEpoch.toString();
       final chapterName = _chapterController.text.trim();
 
-      // Prepare files data with proper structure
       final List<Map<String, dynamic>> filesData = _uploadedFiles.map((file) {
         final Map<String, dynamic> fileData = {
           'name': file['name'],
@@ -557,9 +548,9 @@ class _NotePost extends State<NotePostPage> {
         };
 
         if (file['type'] == 'video') {
-          fileData['url'] = file['url']; // Store Streamable URL
+          fileData['url'] = file['url'];
         } else {
-          fileData['base64'] = file['base64']; // Store base64 for images/PDFs
+          fileData['base64'] = file['base64'];
         }
 
         return fileData;
@@ -581,7 +572,6 @@ class _NotePost extends State<NotePostPage> {
         'educatorName': _userData?['name'] ?? 'Unknown Educator',
       };
 
-      // Update chapters list
       final subjectRef = _firestore.collection('LearningMaterials').doc(_selectedSubject!);
       final subjectSnap = await subjectRef.get();
       List<String> chapters = subjectSnap.exists ? List<String>.from(subjectSnap.data()!['chapters'] ?? []) : [];

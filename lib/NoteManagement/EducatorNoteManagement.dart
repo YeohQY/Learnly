@@ -346,40 +346,6 @@ class _EducatorNoteManagement extends State<EducatorNoteManagement> {
                 ),
               ),
             ),
-
-            /*
-
-            const SizedBox(height: 40),
-            const SizedBox(height: 40),
-
-            SizedBox(
-              width: 300,
-              child: ElevatedButton.icon(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => NoteListPage()),
-                  );
-                },
-                icon: const Icon(Icons.delete),
-                label: const Text(
-                  'Student Test Notes',
-                  style: TextStyle(fontSize: 18),
-                ),
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 15,
-                    horizontal: 20,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-              ),
-            ),
-
-
-             */
           ],
         ),
       ),

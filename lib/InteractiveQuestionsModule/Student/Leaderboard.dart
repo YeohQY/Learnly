@@ -45,7 +45,6 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
         return;
       }
 
-      // Get all attempts for this quiz
       final attemptsSnapshot = await _firestore
           .collection('quiz')
           .doc(widget.subject)
@@ -54,12 +53,11 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
           .collection('attempts')
           .where('completed', isEqualTo: true)
           .orderBy('score', descending: true)
-          .orderBy('timestamp', descending: false) // Earlier submission wins for same score
+          .orderBy('timestamp', descending: false)
           .get();
 
       Map<String, LeaderboardEntry> userBestScores = {};
 
-      // Process attempts to get best score for each user
       for (var doc in attemptsSnapshot.docs) {
         final data = doc.data();
         final userId = data['userId'] ?? '';
@@ -70,7 +68,6 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
 
         if (userId.isEmpty) continue;
 
-        // Keep the best score for each user
         if (!userBestScores.containsKey(userId) ||
             userBestScores[userId]!.score < score ||
             (userBestScores[userId]!.score == score &&
@@ -78,7 +75,6 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
                 userBestScores[userId]!.timestamp != null &&
                 timestamp.compareTo(userBestScores[userId]!.timestamp!) < 0)) {
 
-          // Get user info
           String userName = 'Unknown User';
           String userPicture = '';
 
@@ -110,21 +106,17 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
         }
       }
 
-      // Convert to list and sort
       _leaderboard = userBestScores.values.toList();
       _leaderboard.sort((a, b) {
-        // First sort by score (descending)
         final scoreComparison = b.score.compareTo(a.score);
         if (scoreComparison != 0) return scoreComparison;
 
-        // If scores are equal, sort by timestamp (ascending - earlier is better)
         if (a.timestamp != null && b.timestamp != null) {
           return a.timestamp!.compareTo(b.timestamp!);
         }
         return 0;
       });
 
-      // Find current user's rank
       _currentUserRank = -1;
       _currentUserEntry = null;
 

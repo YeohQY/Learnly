@@ -43,7 +43,6 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
         _isEmailVerified = true;
       });
 
-      // Update Firestore with verified status
       if (user != null) {
         await FirebaseFirestore.instance
             .collection('users')

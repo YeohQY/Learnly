@@ -113,7 +113,6 @@ class _PostQuizPageState extends State<PostQuizPage> {
   }
 
   Future<void> _publishQuiz() async {
-    // Validation
     if (_selectedSubject == null ||
         _selectedLevel == null ||
         _chapterController.text.isEmpty ||
@@ -127,7 +126,6 @@ class _PostQuizPageState extends State<PostQuizPage> {
       return;
     }
 
-    // Validate questions
     for (int i = 0; i < _questions.length; i++) {
       final question = _questions[i];
       if (question.questionText.isEmpty) {
@@ -163,14 +161,11 @@ class _PostQuizPageState extends State<PostQuizPage> {
 
     final user = _auth.currentUser;
     if (user == null) return;
-
     setState(() => _isLoading = true);
 
     try {
-      // Use a batch write to ensure all operations succeed or fail together
       final batch = _firestore.batch();
 
-      // Map subject names to collection names
       String collectionSubject = _selectedSubject!;
       switch (_selectedSubject!) {
         case 'Bahasa Melayu':
@@ -190,7 +185,6 @@ class _PostQuizPageState extends State<PostQuizPage> {
           break;
       }
 
-      // Create quiz document
       final quizRef = _firestore
           .collection('quiz')
           .doc(collectionSubject)
@@ -210,21 +204,19 @@ class _PostQuizPageState extends State<PostQuizPage> {
         'questionCount': _questionCount,
       });
 
-      // Add questions to subcollection
       for (var i = 0; i < _questions.length; i++) {
         final question = _questions[i];
         final questionRef = quizRef.collection('questions').doc('Q${i + 1}');
         batch.set(questionRef, {
           'questionText': question.questionText.trim(),
           'options': question.options.map((o) => o.trim()).toList(),
-          'correctAnswerIndices': question.correctAnswerIndices.toList(), // Changed to support multiple answers
+          'correctAnswerIndices': question.correctAnswerIndices.toList(),
           'explanation': question.explanation.trim(),
           'questionNumber': i + 1,
-          'isMultipleChoice': question.correctAnswerIndices.length > 1, // Flag to indicate multiple correct answers
+          'isMultipleChoice': question.correctAnswerIndices.length > 1,
         });
       }
 
-      // Update educator's quiz count
       final educatorQuery = await _firestore
           .collection('educators')
           .where('uid', isEqualTo: user.uid)
@@ -238,7 +230,6 @@ class _PostQuizPageState extends State<PostQuizPage> {
         });
       }
 
-      // Commit the batch
       await batch.commit();
 
       ScaffoldMessenger.of(context).showSnackBar(

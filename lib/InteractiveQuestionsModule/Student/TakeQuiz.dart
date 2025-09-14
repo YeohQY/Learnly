@@ -70,13 +70,13 @@ class _TakeQuizPageState extends State<TakeQuizPage> {
           options: List<String>.from(data['options'] ?? []),
           correctAnswerIndices: data['correctAnswerIndices'] != null
               ? Set<int>.from(data['correctAnswerIndices'])
-              : {data['correctAnswerIndex'] ?? 0}, // Fallback for old single-answer format
+              : {data['correctAnswerIndex'] ?? 0},
           explanation: data['explanation'] ?? '',
           isMultipleChoice: data['isMultipleChoice'] ?? false,
         );
       }).toList();
 
-      _selectedAnswers = List.generate(_questions.length, (index) => <int>{}.toSet()); // Initialize with empty sets properly
+      _selectedAnswers = List.generate(_questions.length, (index) => <int>{}.toSet());
 
       print('Questions loaded successfully');
     } catch (e) {
@@ -100,14 +100,12 @@ class _TakeQuizPageState extends State<TakeQuizPage> {
       final currentQuestion = _questions[_currentQuestionIndex];
 
       if (currentQuestion.isMultipleChoice) {
-        // For multiple choice questions, toggle selection
         if (_selectedAnswers[_currentQuestionIndex].contains(optionIndex)) {
           _selectedAnswers[_currentQuestionIndex].remove(optionIndex);
         } else {
           _selectedAnswers[_currentQuestionIndex].add(optionIndex);
         }
       } else {
-        // For single choice questions, replace selection
         _selectedAnswers[_currentQuestionIndex] = {optionIndex};
       }
 
@@ -315,7 +313,6 @@ class _TakeQuizPageState extends State<TakeQuizPage> {
       final userAnswers = _selectedAnswers[i];
       final correctAnswers = _questions[i].correctAnswerIndices;
 
-      // Check if user answers match correct answers exactly
       if (userAnswers.length == correctAnswers.length &&
           userAnswers.every((answer) => correctAnswers.contains(answer))) {
         correctCount++;
@@ -333,15 +330,11 @@ class _TakeQuizPageState extends State<TakeQuizPage> {
   Future<void> _updateAttemptAndPoints() async {
     final user = _auth.currentUser;
     if (user == null) return;
-
     try {
-      // Convert answers to a completely flat structure for Firestore
       Map<String, dynamic> answersForStorage = {};
       for (int i = 0; i < _selectedAnswers.length; i++) {
-        // Store each question's answers as a simple list under a string key
         answersForStorage['question_$i'] = _selectedAnswers[i].toList();
       }
-
       await _firestore
           .collection('quiz')
           .doc(widget.subject)
@@ -353,12 +346,11 @@ class _TakeQuizPageState extends State<TakeQuizPage> {
         'userEmail': user.email,
         'score': _percentageCorrect,
         'pointsEarned': _pointsEarned,
-        'answers': answersForStorage, // Store as Map<String, List<int>> instead of nested arrays
-        'answerCount': _selectedAnswers.length, // Store count for reconstruction
+        'answers': answersForStorage,
+        'answerCount': _selectedAnswers.length,
         'timestamp': FieldValue.serverTimestamp(),
         'completed': true,
       });
-
       await _firestore
           .collection('quiz')
           .doc(widget.subject)
@@ -367,20 +359,17 @@ class _TakeQuizPageState extends State<TakeQuizPage> {
           .update({
         'totalAttempts': FieldValue.increment(1),
       });
-
       final studentQuery = await _firestore
           .collection('students')
           .where('uid', isEqualTo: user.uid)
           .limit(1)
           .get();
-
       if (studentQuery.docs.isNotEmpty) {
         final studentDoc = studentQuery.docs.first;
         await studentDoc.reference.update({
           'totalPoint': FieldValue.increment(_pointsEarned),
           'lastQuizAttempt': FieldValue.serverTimestamp(),
         });
-
         print('Points updated: $_pointsEarned added to student total');
       }
 

@@ -29,15 +29,12 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _login() async {
     if (!_formKey.currentState!.validate()) return;
-
     setState(() => _isLoading = true);
-
     try {
       UserCredential userCredential = await FirebaseAuth.instance.signInWithEmailAndPassword(
         email: _emailController.text.trim(),
         password: _passwordController.text.trim(),
       );
-
       if (!userCredential.user!.emailVerified) {
         await FirebaseAuth.instance.signOut();
         if (mounted) {
@@ -51,8 +48,6 @@ class _LoginScreenState extends State<LoginScreen> {
         }
         return;
       }
-
-      // Update lastLogin in Firestore based on userId
       String uid = userCredential.user!.uid;
       QuerySnapshot snapshot = await FirebaseFirestore.instance
           .collection('students')
@@ -73,7 +68,6 @@ class _LoginScreenState extends State<LoginScreen> {
             .doc(userId)
             .update({'lastLogin': FieldValue.serverTimestamp()});
       }
-
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -90,7 +84,7 @@ class _LoginScreenState extends State<LoginScreen> {
         );
       }
     } on FirebaseAuthException catch (e) {
-      print('FirebaseAuthException: ${e.code} - ${e.message}'); // Debug log
+      print('FirebaseAuthException: ${e.code} - ${e.message}');
       String message = _getErrorMessage(e.code);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

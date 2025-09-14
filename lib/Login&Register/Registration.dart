@@ -95,28 +95,24 @@ class _EmailRegistrationPageState extends State<EmailRegistrationPage> {
     if (!_formKey.currentState!.validate()) {
       return;
     }
-
     if (_selectedRole == null) {
       setState(() {
         _errorMessage = 'Please choose a role';
       });
       return;
     }
-
     if (_selectedRole == 'Educator' && _qualificationBase64.isEmpty) {
       setState(() {
         _errorMessage = 'Please upload a qualification for Educator role';
       });
       return;
     }
-
     setState(() {
       _isLoading = true;
       _errorMessage = null;
     });
 
     try {
-      // Create user and send verification email once
       final userCredential = await FirebaseAuth.instance.createUserWithEmailAndPassword(
         email: _emailController.text.trim(),
         password: _passwordController.text.trim(),
@@ -124,10 +120,9 @@ class _EmailRegistrationPageState extends State<EmailRegistrationPage> {
 
       final user = userCredential.user;
       if (user != null) {
-        await user.sendEmailVerification(); // Send verification email once
-        await user.reload(); // Refresh user state
+        await user.sendEmailVerification();
+        await user.reload();
 
-        // Generate next IDs
         String userId = await _getNextId('users', _userIdPrefix, _idLength);
         String roleId;
         if (_selectedRole == 'Student') {
@@ -136,7 +131,6 @@ class _EmailRegistrationPageState extends State<EmailRegistrationPage> {
           roleId = await _getNextId('educators', _educatorIdPrefix, _roleIdLength);
         }
 
-        // Store user data in the appropriate collection with userId as document ID
         if (_selectedRole == 'Student') {
           await _firestore.collection('students').doc(userId).set({
             'uid': user.uid,
@@ -146,14 +140,10 @@ class _EmailRegistrationPageState extends State<EmailRegistrationPage> {
             'userPassword': _passwordController.text.trim(),
             'userPicture': _userProfileBase64,
             'userRole': 'Student',
-            'preferredLanguage': 'en',
             'forumPostsCount': 0,
             'registrationTime': FieldValue.serverTimestamp(),
             'lastLogin': FieldValue.serverTimestamp(),
-
-
             'studentID': roleId,
-            'streakCount': 0,
             'totalPoint': 0,
           });
         } else if (_selectedRole == 'Educator') {
@@ -165,12 +155,9 @@ class _EmailRegistrationPageState extends State<EmailRegistrationPage> {
             'userPassword': _passwordController.text.trim(),
             'userPicture': _userProfileBase64,
             'userRole': 'Educator',
-            'preferredLanguage': 'en',
             'forumPostsCount': 0,
             'registrationTime': FieldValue.serverTimestamp(),
             'lastLogin': FieldValue.serverTimestamp(),
-
-
             'educatorId': roleId,
             'institution': _institutionController.text.trim(),
             'qualification': _qualificationController.text.trim(),

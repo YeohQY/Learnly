@@ -123,9 +123,7 @@ class _PostForumPageState extends State<PostForumPage> {
 
   Future<void> _postForum() async {
     if (!_formKey.currentState!.validate()) return;
-
     setState(() => _isLoading = true);
-
     try {
       final user = _auth.currentUser;
       if (user == null || _userRole == null) {
@@ -134,7 +132,6 @@ class _PostForumPageState extends State<PostForumPage> {
         );
         return;
       }
-
       final forumData = {
         'userID': user.uid,
         _userRole == 'Educator' ? 'educatorId' : 'studentId': user.uid,
@@ -146,14 +143,10 @@ class _PostForumPageState extends State<PostForumPage> {
         'viewCount': 0,
         'likeCount': 0,
         'commentCount': 0,
-        'images': _imageBase64List, // Add images
+        'images': _imageBase64List,
         'hasImages': _imageBase64List.isNotEmpty,
       };
-
-      // Add forum post to ForumPosts collection
       await _firestore.collection('ForumPosts').add(forumData);
-
-      // Update forumPostsCount
       final collection = _userRole == 'Educator' ? 'educators' : 'students';
       final userDoc = await _firestore
           .collection(collection)
