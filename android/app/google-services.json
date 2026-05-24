@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "632363336448",
+    "project_id": "learnly-dd218",
+    "storage_bucket": "learnly-dd218.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:632363336448:android:809bb4010898c631bae9e5",
+        "android_client_info": {
+          "package_name": "com.example.learnly"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDrHyWtWCTsPdjUsgIXMohKfUOZDpoxaiw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
